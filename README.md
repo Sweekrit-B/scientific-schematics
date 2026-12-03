@@ -37,7 +37,7 @@ sudo apt install texlive-latex-extra poppler-utils
 This repo is its own plugin marketplace:
 
 ```bash
-claude plugin marketplace add <your-github-user>/scientific-schematics
+claude plugin marketplace add sweekrit-b/scientific-schematics
 ```
 
 ```bash
@@ -47,7 +47,7 @@ claude plugin install scientific-schematics@scientific-schematics
 ### Claude Code (plain skill)
 
 ```bash
-git clone https://github.com/<your-github-user>/scientific-schematics.git
+git clone https://github.com/sweekrit-b/scientific-schematics.git
 ```
 
 ```bash
