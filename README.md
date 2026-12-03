@@ -155,6 +155,10 @@ tests/test_render.py      smoke test
 examples/                 rendered templates
 ```
 
+## More skills
+
+- [resume-tailor](https://github.com/sweekrit-b/resume-tailor): tailored one-page LaTeX resumes and cover letters, built only from your own Experience List.
+
 ## License
 
 MIT
