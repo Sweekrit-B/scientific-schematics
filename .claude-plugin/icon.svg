@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>scientific-schematics</title>
+  <rect width="64" height="64" rx="12" fill="#ffffff"/>
+  <!-- store: cylinder -->
+  <path d="M6 24 v16 a7 2.5 0 0 0 14 0 v-16" fill="#F9E2B3" stroke="#B87F00" stroke-width="1.6"/>
+  <ellipse cx="13" cy="24" rx="7" ry="2.5" fill="#F9E2B3" stroke="#B87F00" stroke-width="1.6"/>
+  <!-- proc -->
+  <rect x="25" y="23" width="14" height="18" rx="2" fill="#D5EDFA" stroke="#0072B2" stroke-width="1.6"/>
+  <!-- model -->
+  <rect x="44" y="23" width="14" height="18" rx="4" fill="#BFE7DC" stroke="#007E5C" stroke-width="2"/>
+  <!-- flow arrows -->
+  <path d="M20 32 h3" stroke="#333" stroke-width="1.6"/>
+  <path d="M39 32 h3" stroke="#333" stroke-width="1.6"/>
+  <path d="M23.5 29.5 l2 2.5 -2 2.5 z M42.5 29.5 l2 2.5 -2 2.5 z" fill="#333"/>
+  <!-- feedback loop -->
+  <path d="M51 41 v9 h-38 v-7" fill="none" stroke="#D55E00" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <path d="M10.5 45.5 l2.5 -3 2.5 3 z" fill="#D55E00"/>
+</svg>

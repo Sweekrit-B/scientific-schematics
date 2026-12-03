@@ -6,7 +6,12 @@ It is tuned for ML pipelines (data ingestion, feature stores, training, evaluati
 
 ![Example ML pipeline](examples/ml_pipeline.png)
 
-*The bundled template rendered as-is: [`examples/ml_pipeline.tex`](examples/ml_pipeline.tex) → [PDF](examples/ml_pipeline.pdf).*
+*The bundled ML pipeline template rendered as-is: [`examples/ml_pipeline.tex`](examples/ml_pipeline.tex) → [PDF](examples/ml_pipeline.pdf).*
+
+| Model architecture | Flowchart |
+|---|---|
+| ![Transformer encoder block](examples/model_arch.png) | ![PRISMA flowchart](examples/flowchart.png) |
+| [`model_arch.tex`](examples/model_arch.tex) · [PDF](examples/model_arch.pdf) | [`flowchart.tex`](examples/flowchart.tex) · [PDF](examples/flowchart.pdf) |
 
 ## Features
 
@@ -51,7 +56,7 @@ cp -r scientific-schematics/skills/scientific-schematics ~/.claude/skills/
 
 ### claude.ai
 
-Build a zip of the skill folder and upload it under **Settings → Capabilities → Skills**:
+Download `scientific-schematics.zip` from the latest GitHub release and upload it under **Settings → Capabilities → Skills**. To build the zip yourself:
 
 ```bash
 mkdir -p dist && (cd skills && zip -r ../dist/scientific-schematics.zip scientific-schematics)
@@ -83,13 +88,13 @@ The CSV gives exact nodes and arrows; the PNG gives the arrangement. The origina
 
 > Make a figure of a ViT encoder block: patch embedding, LayerNorm, multi-head attention, residual, LayerNorm, MLP, residual. Show tensor shapes on the arrows. Single column width.
 
-Layers become `proc` boxes, shapes become arrow labels, residuals become curved arrows.
+Starts from `templates/model_arch.tex`: layers become `proc` boxes, shapes become arrow labels, residuals route around the stack.
 
 **5. Flowchart**
 
 > PRISMA flowchart: 1,240 records identified, 310 duplicates removed, 930 screened, 812 excluded on title/abstract, 118 full-text assessed, 47 excluded (wrong population 21, no outcome 26), 71 included.
 
-Boxes run top to bottom with exclusions branching right.
+Starts from `templates/flowchart.tex`: boxes run top to bottom with exclusions branching right.
 
 ### Using the output
 
@@ -118,17 +123,36 @@ python3 skills/scientific-schematics/scripts/render_tikz.py examples/ml_pipeline
 
 It writes `ml_pipeline.pdf` and `ml_pipeline.png` next to the `.tex` and prints only the LaTeX errors on failure.
 
+## Development
+
+```bash
+python3 tests/test_render.py
+```
+
+The smoke test compiles every template in `templates/` and checks that a broken file reports its LaTeX error. CI (`.github/workflows/ci.yml`) runs it on every push and pull request.
+
+To release, bump `version` in `.claude-plugin/plugin.json`, commit, and push a matching tag. The release workflow fails if the tag and version differ.
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
 ## Layout
 
 ```
 .claude-plugin/
   plugin.json             Claude Code plugin manifest
   marketplace.json        lets this repo act as a plugin marketplace
+  icon.svg                plugin icon
+.github/workflows/
+  ci.yml                  renders every template on push
+  release.yml             attaches the claude.ai zip to tagged releases
 skills/scientific-schematics/
   SKILL.md                instructions Claude follows
   scripts/render_tikz.py  .tex -> .pdf + .png
-  templates/ml_pipeline.tex  starting template with the shared style set
-examples/                 rendered template
+  templates/              ml_pipeline, model_arch, flowchart starting points
+tests/test_render.py      smoke test
+examples/                 rendered templates
 ```
 
 ## License

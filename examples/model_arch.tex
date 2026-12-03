@@ -1,0 +1,84 @@
+% Model architecture template: one transformer encoder block, bottom to top.
+% Layers are proc, tensor shapes are arrow labels, residuals are curved arr.
+% Copy to figures/<name>.tex, rename/delete nodes, keep the styles.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage[italic]{mathastext}   % math in the same sans font as labels
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\hyphenpenalty=10000 \exhyphenpenalty=10000  % never hyphenate node text
+
+% ---- Okabe-Ito palette, one hue per role ----
+\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiGreen}{HTML}{009E73}\definecolor{oiYellow}{HTML}{F0E442}
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVermil}{HTML}{D55E00}
+\definecolor{oiPurple}{HTML}{CC79A7}
+
+\tikzset{
+  base/.style={draw, align=center, font=\footnotesize, line width=0.6pt,
+               text width=21mm, minimum height=11mm, inner sep=2pt},
+  % compute step (transform, job, service)
+  proc/.style={base, rounded corners=2pt, fill=oiSky!22, draw=oiBlue},
+  % persistent storage (lake, warehouse, feature store, registry)
+  store/.style={base, cylinder, shape border rotate=90, aspect=0.18,
+                text width=18mm, fill=oiOrange!22, draw=oiOrange!80!black},
+  % model artifact / training
+  model/.style={base, rounded corners=6pt, fill=oiGreen!22, draw=oiGreen!80!black,
+                font=\footnotesize\bfseries},
+  % external actor (user, client, upstream system)
+  ext/.style={base, fill=white, draw=black!60, dashed},
+  % intermediate tensor / feature passed between steps
+  data/.style={base, text width=20mm, minimum height=8mm, rounded corners=1pt,
+               fill=white, draw=black!45},
+  % gate / weighting / routing decision
+  gate/.style={base, rounded corners=2pt, fill=oiYellow!35, draw=oiYellow!45!black},
+  % observability / feedback
+  mon/.style={base, rounded corners=2pt, fill=oiPurple!22, draw=oiPurple!80!black},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=black!80},
+  feedback/.style={arr, dashed, draw=oiVermil},
+  train/.style={arr, dashed, draw=oiVermil},   % training-only input (targets, pretraining data)
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  lane/.style={draw=black!25, fill=black!3, rounded corners=4pt, inner sep=4mm},
+  lanetitle/.style={font=\small\bfseries, text=black!70, anchor=north west},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 10mm,
+  % layers in a vertical stack read better a bit wider
+  base/.append style={text width=30mm},
+  add/.style={gate, circle, text width=, minimum size=6mm, inner sep=0pt, font=\small}]
+
+\node[data]                         (in)   {Patch embeddings\\+ position};
+\node[proc,  above=10mm of in]      (ln1)  {LayerNorm};
+\node[model, above=of ln1]          (mha)  {Multi-head\\self-attention};
+\node[add,   above=of mha]          (add1) {$+$};
+\node[proc,  above=of add1]         (ln2)  {LayerNorm};
+\node[proc,  above=of ln2]          (mlp)  {MLP (GELU)};
+\node[add,   above=of mlp]          (add2) {$+$};
+\node[data,  above=12mm of add2]    (out)  {Encoder output};
+
+\draw[arr] (in)   -- node[lbl, right=1mm, pos=0.3] {$N\times D$} (ln1);
+\draw[arr] (ln1)  -- (mha);
+\draw[arr] (mha)  -- (add1);
+\draw[arr] (add1) -- (ln2);
+\draw[arr] (ln2)  -- (mlp);
+\draw[arr] (mlp)  -- (add2);
+\draw[arr] (add2) -- node[lbl, right=1mm, pos=0.7] {$N\times D$} (out);
+
+% residual connections: branch off below each sub-layer, route left of the stack
+\coordinate (r1) at ($(in.north)!0.5!(ln1.south)$);
+\coordinate (r2) at ($(add1.north)!0.5!(ln2.south)$);
+\draw[arr] (r1) -- ++(-22mm,0) |- node[lbl, pos=0.25, fill=black!3] {residual} (add1.west);
+\draw[arr] (r2) -- ++(-22mm,0) |- node[lbl, pos=0.25, fill=black!3] {residual} (add2.west);
+
+% repeated block
+\begin{scope}[on background layer]
+  \coordinate (bl) at ($(r1)+(-26mm,0)$);
+  \coordinate (br) at ($(r2)+(26mm,0)$);
+  \node[lane, fit=(ln1)(add2)(bl)(br), inner ysep=3mm,
+        yshift=3mm] (blk) {};
+  \node[lanetitle] at (blk.north west) {Encoder block $\times L$};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

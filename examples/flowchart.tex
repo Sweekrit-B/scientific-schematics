@@ -1,0 +1,67 @@
+% Flowchart template: PRISMA-style study selection, top to bottom.
+% Main path is proc boxes; exclusions branch right as ext boxes.
+% Copy to figures/<name>.tex, replace labels and counts, keep the styles.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage[italic]{mathastext}   % math in the same sans font as labels
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\hyphenpenalty=10000 \exhyphenpenalty=10000  % never hyphenate node text
+
+% ---- Okabe-Ito palette, one hue per role ----
+\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiGreen}{HTML}{009E73}\definecolor{oiYellow}{HTML}{F0E442}
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVermil}{HTML}{D55E00}
+\definecolor{oiPurple}{HTML}{CC79A7}
+
+\tikzset{
+  base/.style={draw, align=center, font=\footnotesize, line width=0.6pt,
+               text width=21mm, minimum height=11mm, inner sep=2pt},
+  % compute step (transform, job, service)
+  proc/.style={base, rounded corners=2pt, fill=oiSky!22, draw=oiBlue},
+  % persistent storage (lake, warehouse, feature store, registry)
+  store/.style={base, cylinder, shape border rotate=90, aspect=0.18,
+                text width=18mm, fill=oiOrange!22, draw=oiOrange!80!black},
+  % model artifact / training
+  model/.style={base, rounded corners=6pt, fill=oiGreen!22, draw=oiGreen!80!black,
+                font=\footnotesize\bfseries},
+  % external actor (user, client, upstream system)
+  ext/.style={base, fill=white, draw=black!60, dashed},
+  % intermediate tensor / feature passed between steps
+  data/.style={base, text width=20mm, minimum height=8mm, rounded corners=1pt,
+               fill=white, draw=black!45},
+  % gate / weighting / routing decision
+  gate/.style={base, rounded corners=2pt, fill=oiYellow!35, draw=oiYellow!45!black},
+  % observability / feedback
+  mon/.style={base, rounded corners=2pt, fill=oiPurple!22, draw=oiPurple!80!black},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=black!80},
+  feedback/.style={arr, dashed, draw=oiVermil},
+  train/.style={arr, dashed, draw=oiVermil},   % training-only input (targets, pretraining data)
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  lane/.style={draw=black!25, fill=black!3, rounded corners=4pt, inner sep=4mm},
+  lanetitle/.style={font=\small\bfseries, text=black!70, anchor=north west},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=8mm and 12mm,
+  base/.append style={text width=38mm}]
+
+\node[proc]                 (id)    {Records identified\\(\textit{n} = 1,240)};
+\node[proc, below=of id]    (scr)   {Records screened\\(\textit{n} = 930)};
+\node[proc, below=of scr]   (full)  {Full-text articles assessed\\(\textit{n} = 118)};
+\node[model, below=of full] (inc)   {Studies included\\(\textit{n} = 71)};
+
+\node[ext, right=of id]   (dup)  {Duplicates removed\\(\textit{n} = 310)};
+\node[ext, right=of scr]  (ex1)  {Excluded on title/abstract\\(\textit{n} = 812)};
+\node[ext, right=of full, text width=44mm] (ex2)
+  {Full text excluded (\textit{n} = 47)\\\scriptsize wrong population (\textit{n} = 21)\\\scriptsize no outcome reported (\textit{n} = 26)};
+
+\draw[arr] (id)   -- (scr);
+\draw[arr] (scr)  -- (full);
+\draw[arr] (full) -- (inc);
+\draw[arr] (id)   -- (dup);
+\draw[arr] (scr)  -- (ex1);
+\draw[arr] (full) -- (ex2);
+
+\end{tikzpicture}
+\end{document}

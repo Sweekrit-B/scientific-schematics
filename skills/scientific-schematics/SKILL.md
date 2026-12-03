@@ -12,6 +12,8 @@ Output goes in `figures/` under the user's current project unless they name anot
 ## Files
 
 - `templates/ml_pipeline.tex`: two-lane ML pipeline (offline training / online serving) with the shared style set. **Start every ML pipeline diagram from this file.**
+- `templates/model_arch.tex`: transformer encoder block, bottom to top, with tensor shapes on arrows and residuals routed left of the stack. Start model architecture figures here.
+- `templates/flowchart.tex`: PRISMA-style top-to-bottom flowchart with exclusions branching right. Start CONSORT/PRISMA and other process flowcharts here.
 - `scripts/render_tikz.py <file.tex> [--dpi 300]`: compiles to `<name>.pdf` and a `<name>.png` preview in the same folder; on failure prints only the LaTeX errors.
 
 ## Visual vocabulary for ML pipelines
@@ -103,7 +105,7 @@ Formalizing rules:
 
 ## Other diagram types
 
-The same styles and workflow cover model architectures (layers as `proc`, tensor shapes as arrow labels, residual connections as curved `arr` with `bend left`), system/block diagrams, and flowcharts (CONSORT/PRISMA: `proc` boxes top-to-bottom, exclusions to the right). Build those from the same template, deleting the lanes if not needed.
+The same styles and workflow cover model architectures (layers as `proc`, tensor shapes as arrow labels, residual connections as curved `arr` with `bend left`), system/block diagrams, and flowcharts (CONSORT/PRISMA: `proc` boxes top-to-bottom, exclusions to the right). Start from `templates/model_arch.tex` or `templates/flowchart.tex`; they use the same styles. For other block diagrams, start from `templates/ml_pipeline.tex` and delete the lanes if not needed.
 
 ## Splitting into several figures
 
