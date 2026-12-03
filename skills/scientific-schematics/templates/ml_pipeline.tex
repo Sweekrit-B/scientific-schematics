@@ -1,0 +1,93 @@
+% ML pipeline template: offline training lane + online serving lane.
+% Copy to figures/<name>.tex, rename/delete nodes, keep the styles.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage[italic]{mathastext}   % math in the same sans font as labels
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\hyphenpenalty=10000 \exhyphenpenalty=10000  % never hyphenate node text
+
+% ---- Okabe-Ito palette, one hue per role ----
+\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiGreen}{HTML}{009E73}\definecolor{oiYellow}{HTML}{F0E442}
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVermil}{HTML}{D55E00}
+\definecolor{oiPurple}{HTML}{CC79A7}
+
+\tikzset{
+  base/.style={draw, align=center, font=\footnotesize, line width=0.6pt,
+               text width=21mm, minimum height=11mm, inner sep=2pt},
+  % compute step (transform, job, service)
+  proc/.style={base, rounded corners=2pt, fill=oiSky!22, draw=oiBlue},
+  % persistent storage (lake, warehouse, feature store, registry)
+  store/.style={base, cylinder, shape border rotate=90, aspect=0.18,
+                text width=18mm, fill=oiOrange!22, draw=oiOrange!80!black},
+  % model artifact / training
+  model/.style={base, rounded corners=6pt, fill=oiGreen!22, draw=oiGreen!80!black,
+                font=\footnotesize\bfseries},
+  % external actor (user, client, upstream system)
+  ext/.style={base, fill=white, draw=black!60, dashed},
+  % intermediate tensor / feature passed between steps
+  data/.style={base, text width=20mm, minimum height=8mm, rounded corners=1pt,
+               fill=white, draw=black!45},
+  % gate / weighting / routing decision
+  gate/.style={base, rounded corners=2pt, fill=oiYellow!35, draw=oiYellow!45!black},
+  % observability / feedback
+  mon/.style={base, rounded corners=2pt, fill=oiPurple!22, draw=oiPurple!80!black},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=black!80},
+  feedback/.style={arr, dashed, draw=oiVermil},
+  train/.style={arr, dashed, draw=oiVermil},   % training-only input (targets, pretraining data)
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  lane/.style={draw=black!25, fill=black!3, rounded corners=4pt, inner sep=4mm},
+  lanetitle/.style={font=\small\bfseries, text=black!70, anchor=north west},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=7mm and 8mm]
+
+% ---------------- Offline training ----------------
+\node[store]                 (raw)   {Raw data\\(data lake)};
+\node[proc,  right=of raw]   (val)   {Validation \&\\preprocessing};
+\node[proc,  right=of val]   (feat)  {Feature\\engineering};
+\node[model, right=of feat]  (train) {Training};
+\node[proc,  right=of train] (eval)  {Evaluation};
+\node[store, right=of eval]  (reg)   {Model\\registry};
+
+\draw[arr] (raw)   -- (val);
+\draw[arr] (val)   -- (feat);
+\draw[arr] (feat)  -- (train);
+\draw[arr] (train) -- (eval);
+\draw[arr] (eval)  -- node[lbl, above=0.5mm] {pass} (reg);
+
+% shared feature store between the lanes
+\node[store, below=13mm of feat] (fs) {Feature\\store};
+\draw[arr] (feat) -- (fs);
+
+% ---------------- Online serving ----------------
+% serving row is aligned under the training columns so both lanes share a width
+\coordinate (row2) at ($(fs.south)+(0,-20mm)$);
+\node[ext,  at={(raw   |- row2)}] (client) {Client\\request};
+\node[proc, at={(train |- row2)}] (inf)    {Inference\\service};
+\node[mon,  at={(eval  |- row2)}] (log)    {Prediction\\logging};
+\node[mon,  at={(reg   |- row2)}] (monit)  {Drift \&\\perf.\ monitor};
+
+\draw[arr] (client) -- (inf);
+% two separate entry points so the inputs stay distinguishable
+\draw[arr] (fs.east) -| node[lbl, pos=0.3] {online features} ([xshift=-5mm]inf.north);
+\draw[arr] (reg.south) -- ++(0,-9mm) -| node[lbl, pos=0.3] {deploy} ([xshift=5mm]inf.north);
+\draw[arr] (inf) -- (log);
+\draw[arr] (log) -- (monit);
+
+% retraining loop, routed around the outside
+\draw[feedback] (monit.south) -- ++(0,-8mm)
+  -| node[lbl, pos=0.25] {retrain trigger} ([xshift=-10mm]raw.west) -- (raw.west);
+
+% ---------------- Lanes ----------------
+\begin{scope}[on background layer]
+  \node[lane, fit=(raw)(reg), yshift=2mm, inner ysep=6mm] (L1) {};
+  \node[lanetitle] at (L1.north west) {Offline training};
+  \node[lane, fit=(client)(monit), yshift=2mm, inner ysep=6mm] (L2) {};
+  \node[lanetitle] at (L2.north west) {Online serving};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

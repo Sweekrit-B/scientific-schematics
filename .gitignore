@@ -1,0 +1,4 @@
+*.aux
+*.log
+dist/
+__pycache__/

@@ -1,0 +1,11 @@
+{
+  "name": "scientific-schematics",
+  "owner": { "name": "Sweekrit Bhatnagar" },
+  "plugins": [
+    {
+      "name": "scientific-schematics",
+      "source": "./",
+      "description": "Publication-quality TikZ architecture diagrams with a render-review-refine loop."
+    }
+  ]
+}

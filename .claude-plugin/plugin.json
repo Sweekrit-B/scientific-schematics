@@ -1,0 +1,8 @@
+{
+  "name": "scientific-schematics",
+  "version": "1.0.0",
+  "description": "Publication-quality TikZ architecture diagrams (ML pipelines, model architectures, system diagrams, flowcharts) with a render-review-refine loop.",
+  "author": { "name": "Sweekrit Bhatnagar" },
+  "license": "MIT",
+  "keywords": ["tikz", "latex", "diagrams", "ml-pipeline", "schematics"]
+}
