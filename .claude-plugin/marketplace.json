@@ -1,6 +1,11 @@
 {
   "name": "scientific-schematics",
-  "owner": { "name": "Sweekrit Bhatnagar" },
+  "owner": {
+    "name": "Sweekrit Bhatnagar"
+  },
+  "metadata": {
+    "description": "TikZ scientific and ML architecture diagram skill for Claude."
+  },
   "plugins": [
     {
       "name": "scientific-schematics",
